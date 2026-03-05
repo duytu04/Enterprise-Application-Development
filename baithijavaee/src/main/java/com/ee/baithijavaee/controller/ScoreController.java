@@ -61,11 +61,22 @@ public class ScoreController {
     @PutMapping("/{id}")
     public ResponseEntity<?> updateScore(@PathVariable Long id, @RequestBody Map<String, Object> payload) {
         try {
+            Long studentId = Long.valueOf(payload.get("studentId").toString());
+            Long subjectId = Long.valueOf(payload.get("subjectId").toString());
             double score1 = Double.parseDouble(payload.get("score1").toString());
             double score2 = Double.parseDouble(payload.get("score2").toString());
 
+            Student student = studentRepository.findById(studentId).orElse(null);
+            Subject subject = subjectRepository.findById(subjectId).orElse(null);
+
+            if (student == null || subject == null) {
+                return ResponseEntity.status(404).body("Student or Subject not found");
+            }
+
             return scoreRepository.findById(id)
                     .map(score -> {
+                        score.setStudent(student);
+                        score.setSubject(subject);
                         score.setScore1(score1);
                         score.setScore2(score2);
                         return ResponseEntity.ok(scoreRepository.save(score));
